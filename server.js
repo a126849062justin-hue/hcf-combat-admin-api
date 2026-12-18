@@ -108,7 +108,7 @@ const GROWTH_EVENTS = new Set(['shark_guide_start','shark_guide_complete','shark
 for(const name of GROWTH_EVENTS) EVENT_WHITELIST.add(name);
 function growthParams(raw){
   const p=raw&&typeof raw==='object'?raw:{},safe={version:'20261027'};
-  if(['direct','google','instagram','facebook','youtube','threads','referral'].includes(p.source))safe.source=p.source;
+  if(['direct','google','instagram','facebook','youtube','threads','referral','chatgpt','perplexity','gemini','copilot','claude'].includes(p.source))safe.source=p.source;
   if(typeof p.page==='string'&&/^\/[a-zA-Z0-9/_\-.]{0,89}$/.test(p.page))safe.page=p.page;
   if(Number.isInteger(p.step)&&p.step>=1&&p.step<=4)safe.step=p.step;
   if(['manual','automatic'].includes(p.mode))safe.mode=p.mode;
