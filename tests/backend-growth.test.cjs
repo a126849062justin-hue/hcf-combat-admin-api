@@ -11,6 +11,9 @@ test('authenticated metrics: event sanitation, outcomes, overwrite and validatio
   assert.equal((await post('/api/admin/outcomes',{})).status,401);
   await post('/api/track',{name:'booking_step_complete',params:{step:2,source:'google',name:'PRIVATE',answer:'PRIVATE',page:'/booking'}});
   await post('/api/track',{name:'booking_submit_success',params:{source:'google'}});
+  const providers=['chatgpt','gemini','perplexity','copilot','claude'];
+  for(const source of providers) await post('/api/track',{name:'booking_entry',params:{source,referrer:'PRIVATE'}});
+  await post('/api/track',{name:'booking_start',params:{source:'PRIVATE'}});
   await post('/api/track',{name:'design_inquiry_click',params:{source:'instagram'}});
   const login=await post('/api/login',{password});assert.equal(login.status,200);const cookie=login.headers.get('set-cookie').split(';')[0];
   const legacyContent={value:[{title:'QA schedule preserved',level:3}]};
@@ -28,6 +31,8 @@ test('authenticated metrics: event sanitation, outcomes, overwrite and validatio
   assert.equal(stats.totals.survey_submit,1);
   assert.equal(stats.steps['2'],1);assert.equal(stats.sources.google.booking_submit_success,1);assert.equal(stats.totals.design_inquiry_click,1);
   assert.equal(stats.outcomes.length,1);assert.equal(stats.outcomes[0].confirmed,4);
+  for(const source of providers) assert.equal(stats.sources[source].booking_entry,1);
+  assert.equal(stats.sources.PRIVATE,undefined);
   assert.ok(!fs.readFileSync(path.join(dir,'events.ndjson'),'utf8').includes('PRIVATE'));
  }finally{server.kill();await new Promise(r=>server.once('close',r));fs.rmSync(dir,{recursive:true,force:true});}
 });

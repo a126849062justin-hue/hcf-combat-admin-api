@@ -105,7 +105,7 @@ legend{font-weight:900;padding:0 8px}
     <div class="cards" id="kpis"></div>
     <div class="panel"><h3>招生與設計成效</h3><p class="hint">以下為操作次數，非不重複人數。開啟 LINE 不代表訊息已傳送或預約成立。新事件自功能上線後累積，不會補算過去資料。</p><div class="row2"><div><h4>格鬥招生</h4><table id="growthCombat"></table></div><div><h4>設計品牌</h4><table id="growthDesign"></table></div></div></div>
     <div class="row2"><div class="panel"><h3>預約各步完成次數</h3><table id="growthSteps"></table></div><div class="panel"><h3>小鯊推薦課程</h3><table id="growthCourses"></table></div></div>
-    <div class="panel scroll-x"><h3>流量來源與詢問入口</h3><p class="hint">依同一分頁的首次來源分類；瀏覽器未提供來源時歸入直接／未知。網站資料無法得知外站實際成交。</p><table id="growthSources"></table></div>
+    <div class="panel scroll-x"><h3>流量來源與詢問入口</h3><p class="hint">依同一分頁首次來源或連結標記分類。只有可辨識的 AI 平台連結會分列。這裡統計進站後的操作，無法推算推薦次數或排名。</p><table id="growthSources"></table></div>
     <div class="panel"><h3>教練／業務回填實際成果</h3><p class="hint">填寫當天各項發生次數；同日期與品牌再次儲存會更新原紀錄。只填總數，不填姓名或身體狀況。設計品牌的「到館／諮詢」指已完成諮詢。</p><form id="outcomeForm" class="toolbar"><label>日期 <input type="date" id="outcomeDate" required></label><label>品牌 <select id="outcomeBrand"><option value="combat">格鬥招生</option><option value="design">設計品牌</option></select></label><label>確認預約 <input id="outcomeConfirmed" type="number" min="0" max="10000" required value="0" style="width:80px"></label><label>到館／諮詢 <input id="outcomeAttended" type="number" min="0" max="10000" required value="0" style="width:80px"></label><label>成交 <input id="outcomeWon" type="number" min="0" max="10000" required value="0" style="width:80px"></label><button class="btn" type="submit">儲存當日成果</button><span id="outcomeStatus" role="status"></span></form><div class="scroll-x"><table id="growthOutcomes"></table></div></div>
     <div class="panel"><h3>每日趨勢</h3><canvas id="trend" height="110"></canvas></div>
     <div class="row2">
@@ -259,8 +259,8 @@ function renderGrowth(s){
   $('#growthSteps').innerHTML='<tr><th>步驟</th><th>完成次數</th></tr>'+['目標','體驗方式','方便時間','安全與確認'].map((v,i)=>'<tr><td>'+ (i+1)+' · '+v+'</td><td>'+((s.steps||{})[i+1]||0)+'</td></tr>').join('');
   const courses={beginner:'新手泰拳',cardio:'泰拳燃脂',intermediate:'中階泰拳（待評估）',private:'私人教練體驗'};
   $('#growthCourses').innerHTML='<tr><th>建議</th><th>次數</th></tr>'+Object.entries(courses).map(([k,v])=>'<tr><td>'+v+'</td><td>'+((s.courses||{})[k]||0)+'</td></tr>').join('');
-  const sources={direct:'直接／未知',google:'Google',instagram:'Instagram',facebook:'Facebook',youtube:'YouTube',threads:'Threads',referral:'其他網站'};
-  $('#growthSources').innerHTML='<tr><th>來源</th><th>開始填表</th><th>網站收件</th><th>開啟 LINE</th><th>品牌健檢點擊</th></tr>'+Object.entries(sources).map(([k,v])=>{const a=(s.sources||{})[k]||{};return '<tr><td>'+v+'</td>'+['booking_start','booking_submit_success','booking_line_open','design_inquiry_click'].map(e=>'<td>'+(a[e]||0)+'</td>').join('')+'</tr>';}).join('');
+  const sources={direct:'直接／未知',google:'Google',chatgpt:'ChatGPT',perplexity:'Perplexity',gemini:'Gemini',copilot:'Copilot',claude:'Claude',instagram:'Instagram',facebook:'Facebook',youtube:'YouTube',threads:'Threads',referral:'其他網站'};
+  $('#growthSources').innerHTML='<tr><th>來源</th><th>點擊預約</th><th>開始填表</th><th>網站收件</th><th>開啟 LINE</th><th>品牌健檢點擊</th></tr>'+Object.entries(sources).map(([k,v])=>{const a=(s.sources||{})[k]||{};return '<tr><td>'+v+'</td>'+['booking_entry','booking_start','booking_submit_success','booking_line_open','design_inquiry_click'].map(e=>'<td>'+(a[e]||0)+'</td>').join('')+'</tr>';}).join('');
   OUTCOMES=s.outcomes||[];
   $('#growthOutcomes').innerHTML='<tr><th>日期</th><th>品牌</th><th>確認預約</th><th>到館／諮詢</th><th>成交</th></tr>'+(OUTCOMES.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+(r.brand==='combat'?'格鬥招生':'設計品牌')+'</td><td>'+r.confirmed+'</td><td>'+r.attended+'</td><td>'+r.won+'</td></tr>').join('')||'<tr><td colspan="5">尚無回填資料</td></tr>');
   if(s.version!=='20261027')$('#outcomeStatus').textContent='後台版本尚未更新，新成效欄位暫無資料。';
